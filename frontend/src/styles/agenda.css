@@ -392,23 +392,19 @@
     min-height: 88px;
 }
 
-/* Cartões no Dia/Semana: horário ao lado do nome (cartão curto mostra tudo na 1ª linha) */
+/* Cartões no Dia/Semana: nome na 1ª linha, horário · serviço embaixo, tudo na largura do cartão */
 .agenda-studio .rbc-day-slot .rbc-event.evt-atendimento {
-    flex-flow: row wrap;
-    align-content: flex-start;
-    align-items: baseline;
-    column-gap: 6px;
+    flex-flow: column nowrap;
+    align-items: stretch;
     padding: 4px 8px;
     line-height: 1.25;
 }
 .agenda-studio .rbc-day-slot .rbc-event.evt-atendimento .rbc-event-label {
-    flex: none;
-    font-weight: 600;
-    opacity: 0.8;
-    padding-right: 0;
+    display: none;
 }
 .agenda-studio .rbc-day-slot .rbc-event.evt-atendimento .rbc-event-content {
-    flex: 1 1 0;
+    flex: 1 1 auto;
+    width: 100%;
     min-width: 0;
     font-size: 0.75rem;
 }

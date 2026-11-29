@@ -680,6 +680,8 @@ export default function Agenda() {
                     if (event.tipo === 'feriado') return <span className="inline-flex items-center gap-1 truncate text-[11px] font-semibold"><PartyPopper className="h-3 w-3 shrink-0" />{event.title}</span>;
                     const a = event.atendimento!;
                     const feito = a.status === 'REALIZADO' && !a.restrito;
+                    // Dia/Semana: horário vai na 2ª linha, junto do serviço (a etiqueta da biblioteca fica escondida)
+                    const grade = view === 'day' || view === 'week';
                     if (mobile && view === 'week') return <div className="flex items-center gap-0.5 truncate font-semibold leading-tight">{feito && <CheckCircle2 className="h-2.5 w-2.5 shrink-0 text-emerald-600" aria-label="Realizado" />}<span className="truncate">{event.title.split(' ')[0]}</span></div>;
                     return (
                         <div className="leading-tight">
@@ -689,6 +691,7 @@ export default function Agenda() {
                                     : <span className={cn('h-1.5 w-1.5 shrink-0 rounded-full', STATUS_INFO[a.status as StatusAtendimento].ponto)} />}
                                 <span className="truncate font-semibold">{event.title}</span>
                             </div>
+                            {grade && <div className="truncate tabular-nums opacity-80">{a.hora_inicio}–{a.hora_fim}</div>}
                             {!a.restrito && nomesAtendimento(a) && (
                                 <div className="truncate opacity-80">{nomesAtendimento(a)}</div>
                             )}
