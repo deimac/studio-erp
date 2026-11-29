@@ -231,8 +231,12 @@
     background: color-mix(in srgb, var(--evt-cor) 24%, hsl(var(--card)));
 }
 
-.agenda-studio .rbc-event.evt-realizado {
-    opacity: 0.6;
+/* Realizado: cartão cinza (sem a cor do profissional) + ✓ verde antes do nome */
+.agenda-studio .rbc-event.evt-atendimento.evt-realizado {
+    background: hsl(var(--muted));
+    border-color: hsl(var(--muted-foreground) / 0.25);
+    color: hsl(var(--muted-foreground));
+    box-shadow: none;
 }
 
 .agenda-studio .rbc-event.evt-faltou {

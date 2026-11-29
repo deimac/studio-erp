@@ -6,7 +6,7 @@ import 'react-big-calendar/lib/addons/dragAndDrop/styles.css';
 import '@/styles/agenda.css';
 import { addDays, endOfMonth, endOfWeek, format, getDay, parse, startOfMonth, startOfWeek } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { Ban, BellRing, CalendarPlus, ChevronLeft, ChevronRight, Clock, Lock, PartyPopper, Plus } from 'lucide-react';
+import { Ban, BellRing, CalendarPlus, CheckCircle2, ChevronLeft, ChevronRight, Clock, Lock, PartyPopper, Plus } from 'lucide-react';
 import { useAcoesDaTela } from '@/components/acoes/AcoesRapidas';
 import { trpc } from '@/services/trpc';
 import { useAuth } from '@/hooks/useAuth';
@@ -679,11 +679,14 @@ export default function Agenda() {
                     if (event.tipo === 'bloqueio') return <span className="inline-flex items-center gap-1 text-[11px] font-semibold"><Lock className="h-3 w-3 shrink-0" />{event.title}</span>;
                     if (event.tipo === 'feriado') return <span className="inline-flex items-center gap-1 truncate text-[11px] font-semibold"><PartyPopper className="h-3 w-3 shrink-0" />{event.title}</span>;
                     const a = event.atendimento!;
-                    if (mobile && view === 'week') return <div className="truncate font-semibold leading-tight">{event.title.split(' ')[0]}</div>;
+                    const feito = a.status === 'REALIZADO' && !a.restrito;
+                    if (mobile && view === 'week') return <div className="flex items-center gap-0.5 truncate font-semibold leading-tight">{feito && <CheckCircle2 className="h-2.5 w-2.5 shrink-0 text-emerald-600" aria-label="Realizado" />}<span className="truncate">{event.title.split(' ')[0]}</span></div>;
                     return (
                         <div className="leading-tight">
                             <div className="flex items-center gap-1">
-                                <span className={cn('h-1.5 w-1.5 shrink-0 rounded-full', STATUS_INFO[a.status as StatusAtendimento].ponto)} />
+                                {feito
+                                    ? <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-600" aria-label="Realizado" />
+                                    : <span className={cn('h-1.5 w-1.5 shrink-0 rounded-full', STATUS_INFO[a.status as StatusAtendimento].ponto)} />}
                                 <span className="truncate font-semibold">{event.title}</span>
                             </div>
                             {!a.restrito && nomesAtendimento(a) && (
@@ -882,7 +885,12 @@ export default function Agenda() {
             {/* Legenda */}
             <div className="flex flex-wrap gap-3 text-xs text-[hsl(var(--muted-foreground))]">
                 {(Object.keys(STATUS_INFO) as StatusAtendimento[]).filter((s) => s !== 'CANCELADO').map((s) => (
-                    <span key={s} className="inline-flex items-center gap-1.5"><span className={cn('h-2 w-2 rounded-full', STATUS_INFO[s].ponto)} />{STATUS_INFO[s].label}</span>
+                    <span key={s} className="inline-flex items-center gap-1.5">
+                        {s === 'REALIZADO'
+                            ? <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
+                            : <span className={cn('h-2 w-2 rounded-full', STATUS_INFO[s].ponto)} />}
+                        {STATUS_INFO[s].label}
+                    </span>
                 ))}
                 <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-4 rounded-sm agenda-legenda-fora" /> Fora do expediente</span>
                 <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-4 rounded-sm agenda-legenda-bloqueio" /> Bloqueado</span>

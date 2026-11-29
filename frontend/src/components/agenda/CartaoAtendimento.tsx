@@ -1,6 +1,6 @@
 import { trpc } from '@/services/trpc';
 import { useToast } from '@/hooks/useToast';
-import { Check, CheckCheck, MessageCircle } from 'lucide-react';
+import { Check, CheckCheck, CheckCircle2, MessageCircle } from 'lucide-react';
 import { STATUS_ABERTOS, STATUS_INFO, corPadrao, paraDate, type StatusAtendimento } from '@/lib/agenda';
 import { cn } from '@/lib/utils';
 import { nomesAtendimento, type EventoAgenda } from './AgendamentoDetalhe';
@@ -37,6 +37,7 @@ export function CartaoAtendimento({ a, mostrarProfissional, onAbrir }: { a: Even
     const info = STATUS_INFO[a.status as StatusAtendimento];
     const aberto = !a.restrito && STATUS_ABERTOS.includes(a.status);
     const passou = paraDate(a.data, a.hora_fim) < new Date();
+    const feito = a.status === 'REALIZADO' && !a.restrito;
     const muitosProfs = mostrarProfissional;
     const p = { onAbrir };
     return (
@@ -45,11 +46,14 @@ export function CartaoAtendimento({ a, mostrarProfissional, onAbrir }: { a: Even
                 <p className="text-sm font-semibold tabular-nums">{a.hora_inicio}</p>
                 <p className="text-xs tabular-nums text-[hsl(var(--muted-foreground))]">{a.hora_fim}</p>
             </div>
-            <div className={cn('min-w-0 flex-1 overflow-hidden rounded-xl border bg-[hsl(var(--card))] shadow-sm', a.restrito && 'evt-restrito')}
-                style={{ borderColor: `color-mix(in srgb, ${cor} 35%, white)` }}>
+            <div className={cn('min-w-0 flex-1 overflow-hidden rounded-xl border shadow-sm', feito ? 'bg-[hsl(var(--muted))] shadow-none' : 'bg-[hsl(var(--card))]', a.restrito && 'evt-restrito')}
+                style={{ borderColor: feito ? undefined : `color-mix(in srgb, ${cor} 35%, white)` }}>
                 <button type="button" onClick={() => p.onAbrir(a)} className="block w-full px-3 py-2.5 text-left active:bg-[hsl(var(--accent))]">
                     <div className="flex items-start justify-between gap-2">
-                        <p className="min-w-0 truncate font-semibold">{a.restrito ? 'Ocupado' : a.pessoa_nome}</p>
+                        <p className="flex min-w-0 items-center gap-1.5 font-semibold">
+                            {feito && <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" aria-hidden />}
+                            <span className="truncate">{a.restrito ? 'Ocupado' : a.pessoa_nome}</span>
+                        </p>
                         {!a.restrito && (
                             <span className={cn('shrink-0 rounded-full border px-2 py-0.5 text-[11px] font-medium', info.classe)}>{info.label}</span>
                         )}
