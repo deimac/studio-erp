@@ -4,6 +4,7 @@ import { trpc } from '@/services/trpc';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/table';
@@ -41,6 +42,7 @@ export default function Configuracoes() {
                 </TabsContent>
                 <TabsContent value="site" className="mt-4 space-y-4">
                     <SitePanel />
+                    <SobrePanel />
                     <RodapePanel />
                 </TabsContent>
                 <TabsContent value="unidades" className="mt-4">
@@ -671,6 +673,118 @@ function SitePanel() {
                         Salvar textos
                     </Button>
                 </div>
+            </CardContent>
+        </Card>
+    );
+}
+
+/* ━━━ Site público: seção "Sobre mim" ━━━ */
+/** Os mesmos textos padrão do site: aparecem já preenchidos para a pessoa só ajustar. */
+const SOBRE_PADRAO: Record<string, string> = {
+    sobre_etiqueta: 'Sobre mim',
+    sobre_saudacao: 'Olá, eu sou a',
+    sobre_nome: 'Tayna',
+    sobre_texto: 'Sou massoterapeuta em Maringá e apaixonada por cuidar das pessoas. Há mais de 4 anos ofereço momentos de bem-estar, alívio e autoestima, com protocolos que respeitam o tempo e as necessidades de cada corpo.',
+    sobre_selo_numero: '4+',
+    sobre_selo_texto: 'anos de\nmassoterapia',
+    sobre_botao: 'Conversar com a Tayna',
+};
+const DESTAQUES_PADRAO = [
+    { titulo: 'Técnica em Estética', texto: 'Formação profissional em técnicas estéticas avançadas.' },
+    { titulo: 'Biomedicina', texto: 'Cursando, com foco em estética avançada.' },
+    { titulo: 'Paixão pelo cuidado', texto: 'Cada sessão pensada para o seu corpo e o seu momento.' },
+];
+type Destaque = { titulo: string; texto: string };
+
+function lerDestaques(json?: string): Destaque[] {
+    let lista: Destaque[] = DESTAQUES_PADRAO;
+    if (json) {
+        try { const l = JSON.parse(json); if (Array.isArray(l)) lista = l; } catch { /* usa o padrão */ }
+    }
+    return [0, 1, 2].map((i) => ({ titulo: lista[i]?.titulo ?? '', texto: lista[i]?.texto ?? '' }));
+}
+
+function SobrePanel() {
+    const { toast } = useToast();
+    const utils = trpc.useUtils();
+    const configQ = trpc.siteConfig.getAll.useQuery();
+    const cfg = (configQ.data ?? {}) as Record<string, string>;
+    const [editado, setEditado] = useState<Record<string, string>>({});
+    const [destaques, setDestaques] = useState<Destaque[] | null>(null);
+    const setMut = trpc.siteConfig.set.useMutation({ onError: (e) => toast({ title: e.message, variant: 'error' }) });
+
+    const valor = (chave: string) => editado[chave] ?? cfg[chave] ?? SOBRE_PADRAO[chave] ?? '';
+    const mudar = (chave: string, v: string) => setEditado((m) => ({ ...m, [chave]: v }));
+    const listaDestaques = destaques ?? lerDestaques(cfg.sobre_destaques);
+    const mudarDestaque = (i: number, campo: keyof Destaque, v: string) =>
+        setDestaques(listaDestaques.map((d, j) => (j === i ? { ...d, [campo]: v } : d)));
+    const temMudanca = Object.keys(editado).length > 0 || destaques !== null;
+
+    async function salvar() {
+        for (const [chave, v] of Object.entries(editado)) {
+            await setMut.mutateAsync({ chave: chave as any, valor: v.trim() || null });
+        }
+        if (destaques) {
+            const limpos = destaques.map((d) => ({ titulo: d.titulo.trim(), texto: d.texto.trim() }));
+            await setMut.mutateAsync({ chave: 'sobre_destaques', valor: JSON.stringify(limpos) });
+        }
+        setEditado({});
+        setDestaques(null);
+        utils.siteConfig.getAll.invalidate();
+        toast({ title: 'Seção "Sobre mim" atualizada!', variant: 'success' });
+    }
+
+    const campo = (chave: string, label: string, dica?: string) => (
+        <div className="space-y-1.5">
+            <Label htmlFor={chave}>{label}</Label>
+            <Input id={chave} value={valor(chave)} onChange={(e) => mudar(chave, e.target.value)} />
+            {dica && <p className="text-xs text-gray-500">{dica}</p>}
+        </div>
+    );
+
+    return (
+        <Card>
+            <CardHeader>
+                <CardTitle className="text-base">Seção "Sobre mim"</CardTitle>
+                <p className="text-sm text-gray-500">A foto desta seção fica no quadro acima. Campo vazio volta ao texto original.</p>
+            </CardHeader>
+            <CardContent className="space-y-5">
+                <div className="grid gap-4 md:grid-cols-3">
+                    {campo('sobre_etiqueta', 'Texto pequeno acima do título')}
+                    {campo('sobre_saudacao', 'Início do título', 'Ex.: "Olá, eu sou a"')}
+                    {campo('sobre_nome', 'Nome em destaque', 'Aparece colorido no título.')}
+                </div>
+                <div className="space-y-1.5">
+                    <Label htmlFor="sobre_texto">Texto de apresentação</Label>
+                    <Textarea id="sobre_texto" rows={5} value={valor('sobre_texto')} onChange={(e) => mudar('sobre_texto', e.target.value)} />
+                    <p className="text-xs text-gray-500">Para começar outro parágrafo, aperte Enter.</p>
+                </div>
+                <div className="grid gap-4 md:grid-cols-[140px_1fr]">
+                    {campo('sobre_selo_numero', 'Número do selo', 'Ex.: 4+')}
+                    <div className="space-y-1.5">
+                        <Label htmlFor="sobre_selo_texto">Texto do selo (ao lado do número, sobre a foto)</Label>
+                        <Input id="sobre_selo_texto" value={valor('sobre_selo_texto').replace(/\n/g, ' ')}
+                            onChange={(e) => mudar('sobre_selo_texto', e.target.value)} />
+                    </div>
+                </div>
+                <div className="space-y-2">
+                    <Label>Destaques (até 3)</Label>
+                    <p className="text-xs text-gray-500">Deixe título e texto vazios para esconder um destaque.</p>
+                    <div className="grid gap-3 md:grid-cols-3">
+                        {listaDestaques.map((d, i) => (
+                            <div key={i} className="space-y-2 rounded-xl border p-3">
+                                <Input aria-label={`Título do destaque ${i + 1}`} placeholder="Título" value={d.titulo}
+                                    onChange={(e) => mudarDestaque(i, 'titulo', e.target.value)} />
+                                <Textarea aria-label={`Texto do destaque ${i + 1}`} placeholder="Texto" rows={3} className="min-h-[72px]" value={d.texto}
+                                    onChange={(e) => mudarDestaque(i, 'texto', e.target.value)} />
+                            </div>
+                        ))}
+                    </div>
+                </div>
+                {campo('sobre_botao', 'Texto do botão do WhatsApp')}
+                <Button size="sm" disabled={setMut.isPending || !temMudanca} onClick={salvar}>
+                    {setMut.isPending ? 'Salvando…' : 'Salvar seção Sobre mim'}
+                </Button>
             </CardContent>
         </Card>
     );

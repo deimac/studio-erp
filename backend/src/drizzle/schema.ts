@@ -177,6 +177,15 @@ export const SITE_CONFIG_CHAVES = [
     'sobre_imagem_url',
     'hero_titulo',
     'hero_subtitulo',
+    // Seção "Sobre mim" do site
+    'sobre_etiqueta',
+    'sobre_saudacao',
+    'sobre_nome',
+    'sobre_texto',
+    'sobre_selo_numero',
+    'sobre_selo_texto',
+    'sobre_destaques', // JSON: [{ titulo, texto }] (até 3)
+    'sobre_botao',
     // Marca (rodapé e mensagens do WhatsApp)
     'instagram',
     'nome_mensagem',

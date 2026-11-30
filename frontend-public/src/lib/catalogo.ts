@@ -31,7 +31,8 @@ export type ProtocoloDetalhe = ProtocoloResumo & {
     modalidades: Modalidade[];
 };
 export type SiteConfig = Partial<Record<
-    'hero_imagem_url' | 'sobre_imagem_url' | 'hero_titulo' | 'hero_subtitulo' | 'instagram' | 'nome_mensagem' | 'rodape_texto' | 'rodape_assinatura',
+    | 'hero_imagem_url' | 'sobre_imagem_url' | 'hero_titulo' | 'hero_subtitulo' | 'instagram' | 'nome_mensagem' | 'rodape_texto' | 'rodape_assinatura'
+    | 'sobre_etiqueta' | 'sobre_saudacao' | 'sobre_nome' | 'sobre_texto' | 'sobre_selo_numero' | 'sobre_selo_texto' | 'sobre_destaques' | 'sobre_botao',
     string
 >>;
 

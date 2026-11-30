@@ -23,7 +23,7 @@ export default function Home() {
             <PorQueEscolher />
             <Protocolos protocolos={lista} />
             <Resultados />
-            <Sobre imagem={config.sobre_imagem_url} />
+            <Sobre imagem={config.sobre_imagem_url} config={config} />
             {(vale || !lista) && <ValePresente protocolo={vale} />}
             <FAQ />
         </>
