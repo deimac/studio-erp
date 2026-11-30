@@ -28,5 +28,25 @@ export function usePedirAvaliacao() {
         }
     }
 
-    return { pedir, enviando: mut.isPending };
+    /** Copia só o link, para enviar por outro meio (Instagram, SMS, outro WhatsApp). */
+    async function copiarLink(input: { id_atendimento?: number; id_pessoa?: number }) {
+        const promessa = mut.mutateAsync(input).then((r) => r.link);
+        try {
+            // ClipboardItem com promessa mantém o "toque" do usuário válido no Safari/iPhone
+            if (typeof ClipboardItem !== 'undefined' && navigator.clipboard?.write) {
+                await navigator.clipboard.write([
+                    new ClipboardItem({ 'text/plain': promessa.then((l) => new Blob([l], { type: 'text/plain' })) }),
+                ]);
+            } else {
+                await navigator.clipboard.writeText(await promessa);
+            }
+            toast({ title: 'Link copiado', description: 'Cole na conversa com a cliente.', variant: 'success' });
+        } catch (e: any) {
+            const link = await promessa.catch(() => null);
+            if (link) window.prompt('Copie o link da avaliação:', link);
+            else toast({ title: e?.message ?? 'Não foi possível criar o link', variant: 'error' });
+        }
+    }
+
+    return { pedir, copiarLink, enviando: mut.isPending };
 }

@@ -18,7 +18,7 @@ import {
     TableHead,
     TableCell,
 } from '@/components/ui/table';
-import { Search, Users, Trash2, SquarePen, Star } from 'lucide-react';
+import { Search, Users, Trash2, SquarePen, Star, Link2 } from 'lucide-react';
 import { usePedirAvaliacao } from '@/components/avaliacoes/usePedirAvaliacao';
 import { useToast } from '@/hooks/useToast';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
@@ -44,7 +44,7 @@ export default function Pessoas() {
     const [search, setSearch] = useState('');
     const [tipoFilter, setTipoFilter] = useState('');
     const confirm = useConfirm();
-    const { pedir: pedirAvaliacao, enviando: pedindoAvaliacao } = usePedirAvaliacao();
+    const { pedir: pedirAvaliacao, copiarLink: copiarLinkAvaliacao, enviando: pedindoAvaliacao } = usePedirAvaliacao();
     const ehCliente = (p: { tipo: string }) => p.tipo === 'CLIENTE' || p.tipo === 'AMBOS';
 
     const { escopo } = useEscopo();
@@ -135,6 +135,12 @@ export default function Pessoas() {
                                     <Star className="h-4 w-4" />
                                 </Button>
                             )}
+                            {ehCliente(p) && (
+                                <Button variant="ghost" size="icon" className="h-10 w-10 text-amber-600" aria-label={`Copiar link de avaliação de ${p.nome}`}
+                                    title="Copiar link de avaliação" disabled={pedindoAvaliacao} onClick={() => copiarLinkAvaliacao({ id_pessoa: p.id })}>
+                                    <Link2 className="h-4 w-4" />
+                                </Button>
+                            )}
                             <Button variant="ghost" size="icon" className="h-10 w-10 text-red-500" aria-label={`Remover ${p.nome}`} onClick={() => removerPessoa(p)}>
                                 <Trash2 className="h-4 w-4" />
                             </Button>
@@ -214,6 +220,13 @@ export default function Pessoas() {
                                                     aria-label={`Pedir avaliação para ${p.nome}`} title="Pedir avaliação no WhatsApp"
                                                     disabled={pedindoAvaliacao} onClick={() => pedirAvaliacao({ id_pessoa: p.id })}>
                                                     <Star className="h-4 w-4" />
+                                                </Button>
+                                            )}
+                                            {ehCliente(p) && (
+                                                <Button variant="ghost" size="sm" className="h-8 px-2 text-amber-600 hover:text-amber-700"
+                                                    aria-label={`Copiar link de avaliação de ${p.nome}`} title="Copiar link de avaliação"
+                                                    disabled={pedindoAvaliacao} onClick={() => copiarLinkAvaliacao({ id_pessoa: p.id })}>
+                                                    <Link2 className="h-4 w-4" />
                                                 </Button>
                                             )}
                                             <Button

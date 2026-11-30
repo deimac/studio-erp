@@ -3,7 +3,7 @@ import { trpc } from '@/services/trpc';
 import { useToast } from '@/hooks/useToast';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { CalendarClock, CheckCircle2, DoorOpen, MessageCircle, Package, Pencil, Repeat, Star, UserX, XCircle } from 'lucide-react';
+import { CalendarClock, CheckCircle2, Link2, DoorOpen, MessageCircle, Package, Pencil, Repeat, Star, UserX, XCircle } from 'lucide-react';
 import { usePedirAvaliacao } from '@/components/avaliacoes/usePedirAvaliacao';
 import { STATUS_ABERTOS, STATUS_INFO, corPadrao, dataBR, type StatusAtendimento } from '@/lib/agenda';
 import { cn } from '@/lib/utils';
@@ -62,7 +62,7 @@ export function AgendamentoDetalhe({ evento, onOpenChange, onEditar }: Props) {
     const [motivo, setMotivo] = useState('');
     const [cancelarSerie, setCancelarSerie] = useState(false);
     const [faltando, setFaltando] = useState(false);
-    const { pedir: pedirAvaliacao, enviando: pedindoAvaliacao } = usePedirAvaliacao();
+    const { pedir: pedirAvaliacao, copiarLink: copiarLinkAvaliacao, enviando: pedindoAvaliacao } = usePedirAvaliacao();
 
     const statusMut = trpc.agenda.alterarStatus.useMutation({
         onSuccess: (r: any, vars: any) => {
@@ -228,6 +228,10 @@ export function AgendamentoDetalhe({ evento, onOpenChange, onEditar }: Props) {
                         <Button size="sm" variant="outline" className="h-11 border-amber-300 text-amber-800 hover:bg-amber-50 sm:h-9"
                             disabled={pedindoAvaliacao} onClick={() => pedirAvaliacao({ id_atendimento: evento.id })}>
                             <Star className="mr-1.5 h-4 w-4" /> Pedir avaliação no WhatsApp
+                        </Button>
+                        <Button size="sm" variant="ghost" className="h-11 text-amber-800 hover:bg-amber-50 sm:h-9"
+                            disabled={pedindoAvaliacao} onClick={() => copiarLinkAvaliacao({ id_atendimento: evento.id })}>
+                            <Link2 className="mr-1.5 h-4 w-4" /> Copiar link
                         </Button>
                     </DialogFooter>
                 )}
