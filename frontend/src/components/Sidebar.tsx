@@ -10,6 +10,7 @@ import {
     CalendarDays,
     DollarSign,
     Settings,
+    Star,
     Smartphone,
     PanelLeftClose,
     PanelLeftOpen,
@@ -21,6 +22,7 @@ import { useIsMobile } from '@/hooks/useIsMobile';
 import { usePWA } from '@/hooks/usePWA';
 import { alternarMenuLateral } from '@/hooks/useMenuLateral';
 import { cn } from '@/lib/utils';
+import { trpc } from '@/services/trpc';
 
 type Link = { to: string; label: string; icon: LucideIcon; adminOnly?: boolean };
 
@@ -39,6 +41,7 @@ const GRUPOS: { titulo: string; links: Link[] }[] = [
         links: [
             { to: '/pessoas', label: 'Pessoas', icon: Users },
             { to: '/servicos', label: 'Serviços', icon: Scissors },
+            { to: '/avaliacoes', label: 'Avaliações', icon: Star, adminOnly: true },
         ],
     },
     {
@@ -66,6 +69,9 @@ export function Sidebar({ onNavigate, contraido = false }: Props) {
     const { pathname } = useLocation();
     const [qrAberto, setQrAberto] = useState(false);
     const atrasadas = useAtrasadas(!isEspectador);
+    // Avaliações enviadas pelas clientes esperando aprovação
+    const avaliacoesQ = trpc.avaliacoes.list.useQuery(undefined, { enabled: isAdmin, staleTime: 60_000 });
+    const paraAprovar = ((avaliacoesQ.data ?? []) as Array<{ status: string }>).filter((a) => a.status === 'PENDENTE').length;
     // Espectador: só os itens que ele pode ver
     const grupos = isEspectador
         ? GRUPOS.map((g) => ({ ...g, links: g.links.filter((l) => TELAS_ESPECTADOR.includes(l.to)) })).filter((g) => g.links.length)
@@ -104,7 +110,11 @@ export function Sidebar({ onNavigate, contraido = false }: Props) {
     const item = (link: Link) => {
         if (link.adminOnly && !isAdmin) return null;
         const Icon = link.icon;
-        const aviso = link.to === '/financeiro' && atrasadas > 0;
+        const contagem = link.to === '/financeiro' ? atrasadas : link.to === '/avaliacoes' ? paraAprovar : 0;
+        const aviso = contagem > 0;
+        const textoAviso = link.to === '/avaliacoes'
+            ? `${contagem} avaliaç${contagem > 1 ? 'ões' : 'ão'} para aprovar`
+            : `${contagem} a receber atrasada${contagem > 1 ? 's' : ''}`;
         return (
             <NavLink
                 key={link.to}
@@ -118,7 +128,7 @@ export function Sidebar({ onNavigate, contraido = false }: Props) {
                     <Icon className="h-5 w-5 shrink-0" />
                     {aviso && (
                         <span
-                            aria-label={`${atrasadas} a receber atrasada${atrasadas > 1 ? 's' : ''}`}
+                            aria-label={textoAviso}
                             className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-[hsl(var(--destructive))] ring-2 ring-[hsl(var(--card))]"
                         />
                     )}
@@ -126,7 +136,7 @@ export function Sidebar({ onNavigate, contraido = false }: Props) {
                 {!contraido && <span className="truncate">{link.label}</span>}
                 {!contraido && aviso && (
                     <span className="ml-auto rounded-full bg-[hsl(var(--destructive))] px-2 py-0.5 text-[10px] font-bold text-[hsl(var(--destructive-foreground))]">
-                        {atrasadas > 9 ? '9+' : atrasadas}
+                        {contagem > 9 ? '9+' : contagem}
                     </span>
                 )}
                 {etiqueta(link.label)}

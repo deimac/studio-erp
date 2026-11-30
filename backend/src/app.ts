@@ -20,6 +20,7 @@ import { receitasDespesasRouter } from './trpc/routers/receitasDespesas';
 import { publicCatalogoRouter } from './trpc/routers/publicCatalogo';
 import { protocolosRouter } from './trpc/routers/protocolos';
 import { siteConfigRouter } from './trpc/routers/siteConfig';
+import { avaliacoesRouter } from './trpc/routers/avaliacoes';
 import { createTRPCRouter } from './trpc/trpc';
 
 const app = express();
@@ -85,6 +86,7 @@ export const appRouter = createTRPCRouter({
     receitasDespesas: receitasDespesasRouter,
     protocolos: protocolosRouter,
     siteConfig: siteConfigRouter,
+    avaliacoes: avaliacoesRouter,
     public: publicCatalogoRouter,
 });
 

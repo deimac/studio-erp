@@ -10,6 +10,7 @@ import Atendimentos from '@/pages/Atendimentos';
 import Agenda from '@/pages/Agenda';
 import Financeiro from '@/pages/Financeiro';
 import Configuracoes from '@/pages/Configuracoes';
+import Avaliacoes from '@/pages/Avaliacoes';
 import Instalar from '@/pages/Instalar';
 
 function ProtectedRoute({ children, adminOnly = false }: { children?: React.ReactNode; adminOnly?: boolean }) {
@@ -43,6 +44,7 @@ export default function App() {
                     <Route path="financeiro" element={<Financeiro />} />
                     <Route element={<AdminRoute />}>
                         <Route path="configuracoes" element={<Configuracoes />} />
+                        <Route path="avaliacoes" element={<Avaliacoes />} />
                     </Route>
                     <Route path="*" element={<Navigate to="/" replace />} />
                 </Route>

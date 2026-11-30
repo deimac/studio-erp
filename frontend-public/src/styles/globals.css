@@ -368,6 +368,33 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
 .nf h1 { font: 400 48px/1.1 var(--font-display); margin-bottom: 14px }
 .nf p { color: var(--ink-2); margin-bottom: 28px }
 
+/* ── avaliar (link do WhatsApp) ── */
+.rate { max-width: 560px; margin: 0 auto; padding: 90px 0 70px; min-height: 60vh }
+.rate h1 { font: 400 clamp(30px, 4vw, 42px)/1.12 var(--font-display); letter-spacing: -.02em; margin: 14px 0 26px }
+.rate h1 em { font-style: normal; color: var(--rose-d) }
+.rate form { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 26px; display: grid; gap: 12px }
+.rate .stars { border: 0; padding: 0; margin: 0 0 8px; display: flex; align-items: center; gap: 4px; flex-wrap: wrap }
+.rate .stars legend { font-size: 13px; font-weight: 600; color: var(--ink-2); margin-bottom: 8px }
+.rate .stars button { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; color: var(--line-2); transition: color .2s, transform .2s }
+.rate .stars button svg { width: 34px; height: 34px; stroke-width: 1.4 }
+.rate .stars button.on { color: var(--gold) }
+.rate .stars button.on svg { fill: currentColor }
+.rate .stars button:active { transform: scale(.9) }
+.rate .stars .rotulo { margin-left: 8px; font-size: 13px; color: var(--ink-2) }
+.rate label { font-size: 13px; font-weight: 600; color: var(--ink-2) }
+.rate textarea { width: 100%; border: 1px solid var(--line-2); border-radius: 16px; padding: 14px 16px; font: inherit; font-size: 16px; color: var(--ink); background: var(--bg); resize: vertical }
+.rate textarea:focus-visible { outline: 2px solid var(--rose); outline-offset: 2px }
+.rate .aviso { font-size: 12px; color: var(--ink-3) }
+.rate .erro { font-size: 13px; color: var(--rose-d); font-weight: 600 }
+.rate .pill { justify-self: start; margin-top: 6px }
+.rate .pill:disabled { opacity: .6 }
+.rate-ok { text-align: center }
+.rate-ok .mono { width: 44px; height: 62px; margin: 0 auto 24px }
+.rate-ok p { color: var(--ink-2); margin-bottom: 28px }
+.quote .estrelas { display: flex; gap: 3px; color: var(--gold); margin-top: 6px }
+.quote .estrelas svg { width: 16px; height: 16px; fill: currentColor }
+.offer.solo { grid-template-columns: 1fr }
+
 /* ── responsivo ── */
 @media (hover: none), (max-width: 1000px) { .peek { display: none } }
 @media (max-width: 1180px) {

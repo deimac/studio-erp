@@ -1,25 +1,21 @@
 import { useState } from 'react';
-import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Star } from 'lucide-react';
 import type { ProtocoloResumo } from '@/lib/catalogo';
 import { useReveal } from '@/lib/useReveal';
 import { formatDuracoes } from '@/lib/format';
 import { useWhatsapp } from '@/lib/contato';
-
-// Depoimentos ILUSTRATIVOS — substituir por depoimentos reais (ver PRODUCT.md).
-const DEPOIMENTOS = [
-    { texto: 'Saí completamente renovada, sem aquela tensão que carregava há meses. Um cuidado em cada detalhe.', autor: 'Cliente do Método TS' },
-    { texto: 'Fiz a drenagem e me senti muito mais leve já na primeira sessão. O ambiente é lindo e acolhedor.', autor: 'Cliente da Drenagem Linfática' },
-    { texto: 'Ganhei o Ritual de Pausa de presente e foi a melhor tarde do mês. Saí outra pessoa.', autor: 'Cliente do Ritual de Pausa' },
-];
+import { useAvaliacoes } from '@/lib/avaliacoes';
 
 export default function ValePresente({ protocolo }: { protocolo?: ProtocoloResumo }) {
     const whatsappUrl = useWhatsapp();
     const ref = useReveal<HTMLElement>();
+    // Avaliações reais, aprovadas no admin. Sem nenhuma, a caixa some.
+    const avaliacoes = useAvaliacoes();
     const [i, setI] = useState(0);
-    const d = DEPOIMENTOS[i];
-    const mover = (n: number) => setI((i + n + DEPOIMENTOS.length) % DEPOIMENTOS.length);
+    const d = avaliacoes.length ? avaliacoes[i % avaliacoes.length] : null;
+    const mover = (n: number) => setI((i + n + avaliacoes.length) % avaliacoes.length);
     return (
-        <section className="offer reveal" id="vale-presente" ref={ref}>
+        <section className={`offer reveal${d ? '' : ' solo'}`} id="vale-presente" ref={ref}>
             <div>
                 <span className="eyebrow">Vale-presente</span>
                 <h2>Presenteie com uma<br /><em>pausa de verdade</em></h2>
@@ -30,16 +26,22 @@ export default function ValePresente({ protocolo }: { protocolo?: ProtocoloResum
                 </ul>
                 <a className="pill" href={whatsappUrl({ protocolo: protocolo?.nome, valePresente: true })} target="_blank" rel="noreferrer">Quero presentear<ArrowRight /></a>
             </div>
-            <figure className="quote" aria-live="polite">
-                <span className="illus">depoimento ilustrativo</span>
-                <div className="q" aria-hidden="true">“</div>
-                <p>{d.texto}</p>
-                <small>— {d.autor}</small>
-                <span className="arrows">
-                    <button className="circle-btn" aria-label="Depoimento anterior" onClick={() => mover(-1)}><ArrowLeft /></button>
-                    <button className="circle-btn" aria-label="Próximo depoimento" onClick={() => mover(1)}><ArrowRight /></button>
-                </span>
-            </figure>
+            {d && (
+                <figure className="quote" aria-live="polite">
+                    <div className="q" aria-hidden="true">“</div>
+                    <span className="estrelas" role="img" aria-label={`${d.nota} de 5 estrelas`}>
+                        {Array.from({ length: d.nota ?? 0 }, (_, k) => <Star key={k} aria-hidden="true" />)}
+                    </span>
+                    <p>{d.comentario}</p>
+                    <small>— {d.nome}</small>
+                    {avaliacoes.length > 1 && (
+                        <span className="arrows">
+                            <button className="circle-btn" aria-label="Avaliação anterior" onClick={() => mover(-1)}><ArrowLeft /></button>
+                            <button className="circle-btn" aria-label="Próxima avaliação" onClick={() => mover(1)}><ArrowRight /></button>
+                        </span>
+                    )}
+                </figure>
+            )}
         </section>
     );
 }

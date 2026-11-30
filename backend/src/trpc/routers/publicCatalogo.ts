@@ -1,6 +1,8 @@
-import { and, asc, eq, inArray, isNotNull } from 'drizzle-orm';
+import { TRPCError } from '@trpc/server';
+import { and, asc, desc, eq, inArray, isNotNull, sql } from 'drizzle-orm';
 import { z } from 'zod';
-import { servicos, servicoTecnica, tecnicas, pacotes, protocolos, unidades } from '../../drizzle/schema';
+import { avaliacoes, pessoas, servicos, servicoTecnica, tecnicas, pacotes, protocolos, unidades } from '../../drizzle/schema';
+import { nomeExibicao, primeiroNome } from '../../lib/avaliacoes';
 import { menorPreco, montarLista, parseIds, parseLista } from '../../lib/protocolos';
 import { createTRPCRouter, publicProcedure } from '../trpc';
 import { lerSiteConfig } from './siteConfig';
@@ -103,6 +105,49 @@ export const publicCatalogoRouter = createTRPCRouter({
     }),
 
     getSiteConfig: publicProcedure.query(({ ctx }) => lerSiteConfig(ctx.db)),
+
+    /* ── Avaliações ── */
+
+    /** Avaliações aprovadas para o site (sem dados da cliente além de "Larissa L."). */
+    listAvaliacoes: publicProcedure.query(({ ctx }) =>
+        ctx.db
+            .select({ id: avaliacoes.id, nome: avaliacoes.nome_exibicao, nota: avaliacoes.nota, comentario: avaliacoes.comentario, enviada_em: avaliacoes.enviada_em })
+            .from(avaliacoes)
+            .where(eq(avaliacoes.status, 'APROVADA'))
+            .orderBy(desc(avaliacoes.enviada_em))
+            .limit(30),
+    ),
+
+    /** Abre o link /avaliar/<codigo>: diz quem é a cliente e se ela já avaliou. */
+    getAvaliacao: publicProcedure.input(z.object({ codigo: z.string().min(8).max(40) })).query(async ({ ctx, input }) => {
+        const [a] = await ctx.db
+            .select({ status: avaliacoes.status, nome: pessoas.nome })
+            .from(avaliacoes)
+            .innerJoin(pessoas, eq(pessoas.id, avaliacoes.id_pessoa))
+            .where(eq(avaliacoes.codigo, input.codigo))
+            .limit(1);
+        if (!a) return null;
+        return { primeiroNome: primeiroNome(a.nome), enviada: a.status !== 'AGUARDANDO' };
+    }),
+
+    /** A cliente envia a avaliação. Cada link vale uma vez; entra como pendente de aprovação. */
+    enviarAvaliacao: publicProcedure
+        .input(z.object({ codigo: z.string().min(8).max(40), nota: z.number().int().min(1).max(5), comentario: z.string().trim().min(10).max(2000) }))
+        .mutation(async ({ ctx, input }) => {
+            const [a] = await ctx.db
+                .select({ id: avaliacoes.id, status: avaliacoes.status, nome: pessoas.nome })
+                .from(avaliacoes)
+                .innerJoin(pessoas, eq(pessoas.id, avaliacoes.id_pessoa))
+                .where(eq(avaliacoes.codigo, input.codigo))
+                .limit(1);
+            if (!a) throw new TRPCError({ code: 'NOT_FOUND', message: 'Link de avaliação inválido' });
+            const [r]: any = await ctx.db
+                .update(avaliacoes)
+                .set({ nota: input.nota, comentario: input.comentario, nome_exibicao: nomeExibicao(a.nome), status: 'PENDENTE', enviada_em: sql`CURRENT_TIMESTAMP` })
+                .where(and(eq(avaliacoes.id, a.id), eq(avaliacoes.status, 'AGUARDANDO')));
+            if (!r?.affectedRows) throw new TRPCError({ code: 'CONFLICT', message: 'Esta avaliação já foi enviada. Obrigada!' });
+            return { ok: true };
+        }),
 
     /** Unidades ativas com contato preenchido, para o rodapé e o WhatsApp do site. A primeira é a principal. */
     listUnidades: publicProcedure.query(async ({ ctx }) => {

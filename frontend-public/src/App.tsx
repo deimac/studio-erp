@@ -5,6 +5,7 @@ import ScrollManager from '@/components/ScrollManager';
 import Home from '@/pages/Home';
 import ProtocoloPage from '@/pages/ProtocoloPage';
 import NotFound from '@/pages/NotFound';
+import AvaliarPage from '@/pages/AvaliarPage';
 
 function Layout() {
     return (
@@ -23,6 +24,7 @@ export default function App() {
             <Route element={<Layout />}>
                 <Route index element={<Home />} />
                 <Route path="protocolos/:slug" element={<ProtocoloPage />} />
+                <Route path="avaliar/:codigo" element={<AvaliarPage />} />
                 <Route path="*" element={<NotFound />} />
             </Route>
         </Routes>

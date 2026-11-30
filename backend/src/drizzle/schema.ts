@@ -194,6 +194,36 @@ export const SITE_CONFIG_CHAVES = [
 ] as const;
 
 /* =========================================================================
+   Avaliações de clientes (link único por WhatsApp → aprovação → site)
+   ========================================================================= */
+export const STATUS_AVALIACAO = ['AGUARDANDO', 'PENDENTE', 'APROVADA', 'REJEITADA'] as const;
+
+export const avaliacoes = mysqlTable(
+    'avaliacoes',
+    {
+        id: serial('id').primaryKey(),
+        id_unidade: int('id_unidade').notNull(),
+        id_pessoa: int('id_pessoa').notNull(),
+        id_atendimento: int('id_atendimento'),
+        /** Quem pediu a avaliação. */
+        id_profissional: int('id_profissional'),
+        /** Código secreto do link (/avaliar/<codigo>): é ele que identifica a cliente. */
+        codigo: varchar('codigo', { length: 40 }).notNull(),
+        nota: int('nota'),
+        comentario: text('comentario'),
+        /** Como o nome aparece no site: "Larissa L.". */
+        nome_exibicao: varchar('nome_exibicao', { length: 80 }),
+        status: mysqlEnum('status', STATUS_AVALIACAO).notNull().default('AGUARDANDO'),
+        enviada_em: timestamp('enviada_em'),
+        created_at: timestamp('created_at').defaultNow(),
+    },
+    (t) => ({
+        unidadeStatusIdx: index('idx_avaliacoes_unidade_status').on(t.id_unidade, t.status),
+        pessoaIdx: index('idx_avaliacoes_pessoa').on(t.id_pessoa),
+    }),
+);
+
+/* =========================================================================
    Técnicas  +  servico_tecnica (N:N)
    ========================================================================= */
 export const tecnicas = mysqlTable('tecnicas', {

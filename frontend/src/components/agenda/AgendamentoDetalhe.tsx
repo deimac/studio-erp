@@ -3,7 +3,8 @@ import { trpc } from '@/services/trpc';
 import { useToast } from '@/hooks/useToast';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { CalendarClock, CheckCircle2, DoorOpen, MessageCircle, Package, Pencil, Repeat, UserX, XCircle } from 'lucide-react';
+import { CalendarClock, CheckCircle2, DoorOpen, MessageCircle, Package, Pencil, Repeat, Star, UserX, XCircle } from 'lucide-react';
+import { usePedirAvaliacao } from '@/components/avaliacoes/usePedirAvaliacao';
 import { STATUS_ABERTOS, STATUS_INFO, corPadrao, dataBR, type StatusAtendimento } from '@/lib/agenda';
 import { cn } from '@/lib/utils';
 import { formatarTelefone, linkTelefone } from '@/lib/telefone';
@@ -61,6 +62,7 @@ export function AgendamentoDetalhe({ evento, onOpenChange, onEditar }: Props) {
     const [motivo, setMotivo] = useState('');
     const [cancelarSerie, setCancelarSerie] = useState(false);
     const [faltando, setFaltando] = useState(false);
+    const { pedir: pedirAvaliacao, enviando: pedindoAvaliacao } = usePedirAvaliacao();
 
     const statusMut = trpc.agenda.alterarStatus.useMutation({
         onSuccess: (r: any, vars: any) => {
@@ -217,6 +219,15 @@ export function AgendamentoDetalhe({ evento, onOpenChange, onEditar }: Props) {
                         </Button>
                         <Button size="sm" variant="ghost" className="text-red-600 hover:bg-red-50" onClick={() => setCancelando(true)}>
                             <XCircle className="mr-1.5 h-4 w-4" /> Cancelar
+                        </Button>
+                    </DialogFooter>
+                )}
+                {/* Atendimento realizado: pedir para a cliente avaliar (aparece no site depois de aprovada) */}
+                {!isEspectador && !evento.restrito && evento.status === 'REALIZADO' && (
+                    <DialogFooter className="sm:justify-start">
+                        <Button size="sm" variant="outline" className="h-11 border-amber-300 text-amber-800 hover:bg-amber-50 sm:h-9"
+                            disabled={pedindoAvaliacao} onClick={() => pedirAvaliacao({ id_atendimento: evento.id })}>
+                            <Star className="mr-1.5 h-4 w-4" /> Pedir avaliação no WhatsApp
                         </Button>
                     </DialogFooter>
                 )}
